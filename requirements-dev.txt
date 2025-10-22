@@ -1,0 +1,4 @@
+datalad
+parameterized
+tridesclous
+git+https://github.com/NeuralEnsemble/python-neo.git@master
