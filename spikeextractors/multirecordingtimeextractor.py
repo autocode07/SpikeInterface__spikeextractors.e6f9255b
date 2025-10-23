@@ -118,38 +118,6 @@ class MultiRecordingTimeExtractor(RecordingExtractor):
         recording1, i_sec1, i_start_frame = self._find_section_for_frame(start_frame)
         _, i_sec2, i_end_frame = self._find_section_for_frame(end_frame)
 
-        if i_sec1 == i_sec2:
-            ttl_frames, ttl_states = recording1.get_ttl_events(start_frame=i_start_frame,
-                                                               end_frame=i_end_frame,
-                                                               channel_id=channel_id)
-            ttl_frames += self._start_frames[i_sec1]
-        else:
-            ttl_frames, ttl_states = [], []
-
-            ttl_frames_1, ttl_states_1 = self._recordings[i_sec1].get_ttl_events(
-                start_frame=i_start_frame,
-                end_frame=self._recordings[i_sec1].get_num_frames(),
-                channel_id=channel_id)
-            ttl_frames_1 = (ttl_frames_1 + self._start_frames[i_sec1]).astype('int64')
-            ttl_frames.append(ttl_frames_1)
-            ttl_states.append(ttl_states_1)
-
-            for i_sec in range(i_sec1 + 1, i_sec2):
-                ttl_frames_i, ttl_states_i = self._recordings[i_sec].get_ttl_events(channel_id=channel_id)
-                ttl_frames_i = (ttl_frames_i + self._start_frames[i_sec]).astype('int64')
-                ttl_frames.append(ttl_frames_i)
-                ttl_states.append(ttl_states_i)
-
-            ttl_frames_2, ttl_states_2 = self._recordings[i_sec2].get_ttl_events(start_frame=0,
-                                                                                 end_frame=i_end_frame,
-                                                                                 channel_id=channel_id)
-            ttl_frames_2 = (ttl_frames_2 + self._start_frames[i_sec2]).astype('int64')
-            ttl_frames.append(ttl_frames_2)
-            ttl_states.append(ttl_states_2)
-
-            ttl_frames = np.concatenate(np.array(ttl_frames))
-            ttl_states = np.concatenate(np.array(ttl_states))
-
         return ttl_frames, ttl_states
 
     def get_channel_ids(self):
