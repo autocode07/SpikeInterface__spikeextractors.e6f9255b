@@ -193,6 +193,8 @@ class SortingExtractor(ABC, BaseExtractor):
                     self._features[unit_id] = {}
                 if isinstance(feature_name, str):
                     if feature_name in self._features[unit_id].keys():
+                        raise ValueError(str(feature_name) + " has not been added to unit " + str(unit_id))
+                    else:
                         spike_train = self.get_unit_spike_train(unit_id)
                         if start_frame is None:
                             start_frame = 0
@@ -206,6 +208,9 @@ class SortingExtractor(ABC, BaseExtractor):
                                 spike_indices = np.where(np.logical_and(spike_train >= start_frame,
                                                                         spike_train < end_frame))
                             elif len(self._features[unit_id][feature_name]) < len(spike_train):
+                                raise ValueError(str(feature_name) + " dimensions are inconsistent for unit "
+                                                 + str(unit_id))
+                            else:
                                 if not feature_name.endswith('idxs'):
                                     # retrieve features on the correct idxs
                                     assert feature_name + '_idxs' in self.get_unit_spike_feature_names(unit_id=unit_id)
@@ -222,15 +227,10 @@ class SortingExtractor(ABC, BaseExtractor):
                                     spike_train = spike_train[value_idxs]
                                     spike_indices = np.where(np.logical_and(spike_train >= start_frame,
                                                                             spike_train < end_frame))
-                            else:
-                                raise ValueError(str(feature_name) + " dimensions are inconsistent for unit "
-                                                 + str(unit_id))
                             if isinstance(self._features[unit_id][feature_name], list):
-                                return list(np.array(self._features[unit_id][feature_name])[spike_indices])
-                            else:
                                 return np.array(self._features[unit_id][feature_name])[spike_indices]
-                    else:
-                        raise ValueError(str(feature_name) + " has not been added to unit " + str(unit_id))
+                            else:
+                                return list(np.array(self._features[unit_id][feature_name])[spike_indices])
                 else:
                     raise ValueError(str(feature_name) + " must be a string")
             else:
