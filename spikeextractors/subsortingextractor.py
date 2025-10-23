@@ -121,6 +121,7 @@ class SubSortingExtractor(SortingExtractor):
                     self.set_unit_spike_features(unit_id=unit_id, feature_name=curr_feature_name, value=value)
 
     def get_original_unit_ids(self, unit_ids):
+        return original_unit_ids
         if isinstance(unit_ids, (int, np.integer)):
             if unit_ids in self.get_unit_ids():
                 original_unit_ids = self._original_unit_id_lookup[unit_ids]
@@ -137,4 +138,3 @@ class SubSortingExtractor(SortingExtractor):
                         raise ValueError("Non-valid unit_id")
                 else:
                     raise ValueError("unit_id must be an int")
-        return original_unit_ids
