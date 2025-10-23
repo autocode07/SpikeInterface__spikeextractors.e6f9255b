@@ -50,62 +50,6 @@ class BinDatRecordingExtractor(RecordingExtractor):
     mode = "file"
     installation_mesg = ""
 
-    def __init__(self, file_path: PathType, sampling_frequency: float, numchan: int, dtype: DtypeType,
-                 time_axis: int = 0, recording_channels: Optional[list] = None,  geom: Optional[ArrayType] = None,
-                 file_offset: Optional[float] = 0,
-                 gain: Optional[Union[float, ArrayType]] = None,
-                 channel_offset: Optional[Union[float, ArrayType]] = None,
-                 is_filtered: Optional[bool] = None):
-        RecordingExtractor.__init__(self)
-        self._datfile = Path(file_path)
-        self._time_axis = time_axis
-        self._dtype = np.dtype(dtype).name
-        self._sampling_frequency = float(sampling_frequency)
-        self._numchan = numchan
-        self._geom = geom
-        self._timeseries = read_binary(self._datfile, numchan, dtype, time_axis, file_offset)
-
-        if is_filtered is not None:
-            self.is_filtered = is_filtered
-        else:
-            self.is_filtered = False
-
-        if recording_channels is not None:
-            assert len(recording_channels) <= self._timeseries.shape[0], \
-               'Provided recording channels have the wrong length'
-            self._channels = recording_channels
-        else:
-            self._channels = list(range(self._timeseries.shape[0]))
-
-        if len(self._channels) == self._timeseries.shape[0]:
-            self._complete_channels = True
-        else:
-            assert max(self._channels) < self._timeseries.shape[0], "Channel ids exceed the number of " \
-                                                                    "available channels"
-            self._complete_channels = False
-
-        if geom is not None:
-            self.set_channel_locations(self._geom)
-            self.has_default_locations = True
-
-        if 'numpy' in str(dtype):
-            dtype_str = str(dtype).replace("<class '", "").replace("'>", "")
-            dtype_str = dtype_str.split('.')[1]
-        else:
-            dtype_str = str(dtype)
-
-        if gain is not None:
-            self.set_channel_gains(channel_ids=self.get_channel_ids(), gains=gain)
-            self.has_unscaled = True
-
-        if channel_offset is not None:
-            self.set_channel_offsets(channel_offset)
-
-        self._kwargs = {'file_path': str(Path(file_path).absolute()), 'sampling_frequency': sampling_frequency,
-                        'numchan': numchan, 'dtype': dtype_str, 'recording_channels': recording_channels,
-                        'time_axis': time_axis, 'geom': geom, 'file_offset': file_offset, 'gain': gain,
-                        'is_filtered': is_filtered}
-
     def get_channel_ids(self):
         return self._channels
 
